@@ -1,0 +1,302 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Edit Profile - Kidnapping Report System{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <!-- Header Section -->
+            <div class="mb-5">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <h1 class="display-5 fw-bold mb-2">
+                            <i class="fas fa-user-edit text-primary"></i> Edit Profile
+                        </h1>
+                        <p class="text-muted fs-6">Update your personal information and account details</p>
+                    </div>
+                    <a href="{% url 'accounts:profile' %}" class="btn btn-outline-secondary btn-lg">
+                        <i class="fas fa-arrow-left"></i> Back to Profile
+                    </a>
+                </div>
+                <hr class="my-4">
+            </div>
+
+            <!-- Messages -->
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                        <i class="fas fa-{% if message.tags == 'success' %}check-circle{% elif message.tags == 'error' %}exclamation-circle{% else %}info-circle{% endif %}"></i>
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            <!-- Edit Profile Form -->
+            <form method="POST" enctype="multipart/form-data" class="needs-validation" novalidate>
+                {% csrf_token %}
+
+                <!-- Personal Information Card -->
+                <div class="card mb-4 shadow-sm border-0">
+                    <div class="card-header bg-gradient-primary text-white py-3">
+                        <h5 class="mb-0">
+                            <i class="fas fa-id-card"></i> Personal Information
+                        </h5>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="row g-4">
+                            <div class="col-md-6">
+                                <label for="first_name" class="form-label fw-bold">First Name</label>
+                                <input 
+                                    type="text" 
+                                    class="form-control form-control-lg" 
+                                    id="first_name" 
+                                    name="first_name" 
+                                    value="{{ user.first_name }}"
+                                    placeholder="Enter your first name">
+                                <small class="form-text text-muted">Your first name</small>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="last_name" class="form-label fw-bold">Last Name</label>
+                                <input 
+                                    type="text" 
+                                    class="form-control form-control-lg" 
+                                    id="last_name" 
+                                    name="last_name" 
+                                    value="{{ user.last_name }}"
+                                    placeholder="Enter your last name">
+                                <small class="form-text text-muted">Your last name</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Contact Information Card -->
+                <div class="card mb-4 shadow-sm border-0">
+                    <div class="card-header bg-gradient-info text-white py-3">
+                        <h5 class="mb-0">
+                            <i class="fas fa-envelope"></i> Contact Information
+                        </h5>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="mb-3">
+                            <label for="username" class="form-label fw-bold">Username</label>
+                            <input 
+                                type="text" 
+                                class="form-control form-control-lg" 
+                                id="username" 
+                                value="{{ user.username }}"
+                                disabled>
+                            <small class="form-text text-muted">Your username cannot be changed</small>
+                        </div>
+                        <div class="mb-3">
+                            <label for="email" class="form-label fw-bold">Email Address</label>
+                            <input 
+                                type="email" 
+                                class="form-control form-control-lg" 
+                                id="email" 
+                                name="email" 
+                                value="{{ user.email }}"
+                                placeholder="Enter your email address"
+                                required>
+                            <div class="invalid-feedback">
+                                Please provide a valid email address.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Profile Details Card -->
+                <div class="card mb-4 shadow-sm border-0">
+                    <div class="card-header bg-gradient-success text-white py-3">
+                        <h5 class="mb-0">
+                            <i class="fas fa-user-circle"></i> Profile Details
+                        </h5>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="mb-3">
+                            <label for="bio" class="form-label fw-bold">Bio / About You</label>
+                            <textarea 
+                                class="form-control" 
+                                id="bio" 
+                                name="bio" 
+                                rows="4"
+                                placeholder="Tell us about yourself..."
+                                style="resize: vertical;">{{ profile.bio }}</textarea>
+                            <small class="form-text text-muted">A brief description about yourself (optional)</small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="profile_photo" class="form-label fw-bold">Profile Photo</label>
+                            <div class="row align-items-center g-3">
+                                <div class="col-md-8">
+                                    <input 
+                                        type="file" 
+                                        class="form-control form-control-lg" 
+                                        id="profile_photo" 
+                                        name="profile_photo"
+                                        accept="image/*"
+                                        onchange="previewImage(this)">
+                                    <small class="form-text text-muted">Accepted formats: JPG, PNG, GIF (Max 5MB)</small>
+                                </div>
+                                {% if profile.profile_photo %}
+                                    <div class="col-md-4">
+                                        <div class="text-center">
+                                            <img src="{{ profile.profile_photo.url }}" alt="Profile Photo" class="rounded-circle" style="width: 100px; height: 100px; object-fit: cover; border: 3px solid #007bff;">
+                                            <p class="mt-2 small text-muted">Current photo</p>
+                                        </div>
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        {% if profile.user_type %}
+                        <div class="alert alert-info mb-0">
+                            <i class="fas fa-badge"></i>
+                            <strong>Account Type:</strong> 
+                            {% if profile.user_type == 'officer' %}
+                                <span class="badge bg-primary">Law Enforcement Officer</span>
+                            {% else %}
+                                <span class="badge bg-secondary">Citizen</span>
+                            {% endif %}
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Account Security Section -->
+                <div class="card mb-5 shadow-sm border-0">
+                    <div class="card-header bg-gradient-warning text-white py-3">
+                        <h5 class="mb-0">
+                            <i class="fas fa-lock"></i> Account Security
+                        </h5>
+                    </div>
+                    <div class="card-body p-4">
+                        <p class="text-muted mb-3">
+                            <i class="fas fa-info-circle"></i> 
+                            For security reasons, password changes are handled separately.
+                        </p>
+                        <a href="{% url 'accounts:password_change' %}" class="btn btn-outline-warning btn-lg w-100">
+                            <i class="fas fa-key"></i> Change Password
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Form Actions -->
+                <div class="d-grid gap-2 d-md-flex justify-content-md-end mb-5">
+                    <a href="{% url 'accounts:profile' %}" class="btn btn-secondary btn-lg">
+                        <i class="fas fa-times"></i> Cancel
+                    </a>
+                    <button type="submit" class="btn btn-primary btn-lg">
+                        <i class="fas fa-save"></i> Save Changes
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+    .bg-gradient-primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+    
+    .bg-gradient-info {
+        background: linear-gradient(135deg, #0099ff 0%, #0073cc 100%);
+    }
+    
+    .bg-gradient-success {
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    }
+    
+    .bg-gradient-warning {
+        background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+    }
+
+    .form-control-lg, .form-select-lg {
+        border-radius: 0.5rem;
+        border: 1px solid #e9ecef;
+        transition: all 0.3s ease;
+    }
+
+    .form-control-lg:focus, .form-select-lg:focus {
+        border-color: #667eea;
+        box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+    }
+
+    .card {
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 0.5rem 1.5rem rgba(0, 0, 0, 0.15) !important;
+    }
+
+    .btn-lg {
+        padding: 0.75rem 1.5rem;
+        font-weight: 500;
+        transition: all 0.3s ease;
+    }
+
+    .btn-lg:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+    }
+
+    .form-label {
+        color: #2d3748;
+        margin-bottom: 0.5rem;
+    }
+
+    .form-text {
+        font-size: 0.875rem;
+        display: block;
+        margin-top: 0.25rem;
+    }
+</style>
+
+<script>
+    function previewImage(input) {
+        if (input.files && input.files[0]) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const preview = document.querySelector('.col-md-4 img');
+                if (preview) {
+                    preview.src = e.target.result;
+                } else {
+                    const col = document.createElement('div');
+                    col.className = 'col-md-4';
+                    col.innerHTML = `
+                        <div class="text-center">
+                            <img src="${e.target.result}" alt="Profile Photo Preview" class="rounded-circle" style="width: 100px; height: 100px; object-fit: cover; border: 3px solid #007bff;">
+                            <p class="mt-2 small text-muted">New photo preview</p>
+                        </div>
+                    `;
+                    document.querySelector('.row.align-items-center.g-3').appendChild(col);
+                }
+            };
+            reader.readAsDataURL(input.files[0]);
+        }
+    }
+
+    // Form validation
+    (function() {
+        'use strict';
+        window.addEventListener('load', function() {
+            const forms = document.querySelectorAll('.needs-validation');
+            Array.prototype.slice.call(forms).forEach(function(form) {
+                form.addEventListener('submit', function(event) {
+                    if (!form.checkValidity()) {
+                        event.preventDefault();
+                        event.stopPropagation();
+                    }
+                    form.classList.add('was-validated');
+                }, false);
+            });
+        }, false);
+    })();
+</script>
+{% endblock %}

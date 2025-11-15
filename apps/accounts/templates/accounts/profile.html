@@ -1,0 +1,182 @@
+{% extends 'base.html' %}
+
+{% block title %}My Profile - KCRS{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- Profile Sidebar -->
+    <div class="col-md-4">
+        <div class="card shadow">
+            <div class="card-body text-center">
+                <!-- Profile Picture -->
+                {% if profile.profile_picture %}
+                <img src="{{ profile.profile_picture.url }}" alt="Profile" class="rounded-circle mb-3" style="width: 150px; height: 150px; object-fit: cover;">
+                {% else %}
+                <div class="rounded-circle bg-primary text-white d-inline-flex align-items-center justify-content-center mb-3" style="width: 150px; height: 150px; font-size: 4rem;">
+                    <i class="fas fa-user"></i>
+                </div>
+                {% endif %}
+                
+                <h4>{{ user.get_full_name|default:user.username }}</h4>
+                <p class="text-muted">@{{ user.username }}</p>
+                
+                <span class="badge bg-primary mb-3 fs-6">{{ profile.get_user_type_display }}</span>
+                
+                <!-- Officer Details -->
+                {% if profile.is_officer %}
+                <div class="text-start mt-3 p-3 bg-light rounded">
+                    <h6 class="text-primary"><i class="fas fa-shield-alt"></i> Officer Details</h6>
+                    {% if profile.badge_number %}
+                    <p class="mb-1"><strong>Badge Number:</strong> {{ profile.badge_number }}</p>
+                    {% endif %}
+                    {% if profile.department %}
+                    <p class="mb-1"><strong>Department:</strong> {{ profile.department }}</p>
+                    {% endif %}
+                    {% if profile.rank %}
+                    <p class="mb-0"><strong>Rank:</strong> {{ profile.rank }}</p>
+                    {% endif %}
+                </div>
+                {% endif %}
+                
+                <!-- Action Buttons -->
+                <a href="{% url 'accounts:edit-profile' %}" class="btn btn-primary w-100 mt-3">
+                    <i class="fas fa-edit"></i> Edit Profile
+                </a>
+                
+                <a href="{% url 'accounts:password_change' %}" class="btn btn-outline-secondary w-100 mt-2">
+                    <i class="fas fa-key"></i> Change Password
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Profile Content -->
+    <div class="col-md-8">
+        <!-- Contact Information -->
+        <div class="card shadow mb-3">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="fas fa-address-card"></i> Contact Information</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="text-muted small">Email Address</label>
+                        <p class="mb-0">
+                            <i class="fas fa-envelope text-primary"></i> 
+                            {{ user.email|default:"Not provided" }}
+                        </p>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="text-muted small">Phone Number</label>
+                        <p class="mb-0">
+                            <i class="fas fa-phone text-primary"></i> 
+                            {{ profile.phone|default:"Not provided" }}
+                        </p>
+                    </div>
+                    <div class="col-md-12 mb-3">
+                        <label class="text-muted small">Address</label>
+                        <p class="mb-0">
+                            <i class="fas fa-map-marker-alt text-primary"></i> 
+                            {% if profile.address %}
+                                {{ profile.address }}<br>
+                                {{ profile.city }}{% if profile.state %}, {{ profile.state }}{% endif %} {{ profile.zip_code }}
+                            {% else %}
+                                Not provided
+                            {% endif %}
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Account Settings -->
+        <div class="card shadow mb-3">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-cog"></i> Account Settings</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="text-muted small">Email Notifications</label>
+                        <p class="mb-0">
+                            {% if profile.email_notifications %}
+                            <span class="badge bg-success"><i class="fas fa-check"></i> Enabled</span>
+                            {% else %}
+                            <span class="badge bg-secondary"><i class="fas fa-times"></i> Disabled</span>
+                            {% endif %}
+                        </p>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="text-muted small">SMS Notifications</label>
+                        <p class="mb-0">
+                            {% if profile.sms_notifications %}
+                            <span class="badge bg-success"><i class="fas fa-check"></i> Enabled</span>
+                            {% else %}
+                            <span class="badge bg-secondary"><i class="fas fa-times"></i> Disabled</span>
+                            {% endif %}
+                        </p>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="text-muted small">Account Created</label>
+                        <p class="mb-0">{{ profile.created_at|date:"F d, Y" }}</p>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="text-muted small">Last Updated</label>
+                        <p class="mb-0">{{ profile.updated_at|date:"F d, Y" }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Activity Summary -->
+        <div class="card shadow">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-chart-line"></i> Activity Summary</h5>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    {% if profile.is_citizen %}
+                    <div class="col-4">
+                        <div class="p-3 bg-light rounded">
+                            <h3 class="text-primary mb-0">{{ filed_reports_count }}</h3>
+                            <small class="text-muted">Reports Filed</small>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="p-3 bg-light rounded">
+                            <h3 class="text-warning mb-0">{{ pending_reports_count }}</h3>
+                            <small class="text-muted">Pending</small>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="p-3 bg-light rounded">
+                            <h3 class="text-success mb-0">{{ resolved_reports_count }}</h3>
+                            <small class="text-muted">Resolved</small>
+                        </div>
+                    </div>
+                    {% elif profile.is_officer %}
+                    <div class="col-4">
+                        <div class="p-3 bg-light rounded">
+                            <h3 class="text-primary mb-0">{{ user.assigned_cases.count }}</h3>
+                            <small class="text-muted">Assigned Cases</small>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="p-3 bg-light rounded">
+                            <h3 class="text-warning mb-0">{{ active_cases.count }}</h3>
+                            <small class="text-muted">Active</small>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="p-3 bg-light rounded">
+                            <h3 class="text-success mb-0">{{ user.leading_investigations.count }}</h3>
+                            <small class="text-muted">Investigations</small>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

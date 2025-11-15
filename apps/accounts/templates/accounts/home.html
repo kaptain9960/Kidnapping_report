@@ -1,0 +1,155 @@
+{% extends 'base.html' %}
+
+{% block title %}Home - Kidnapping Crime Reporting System{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="row mb-5">
+    <div class="col-lg-12">
+        <div class="card bg-primary text-white">
+            <div class="card-body text-center py-5">
+                <h1 class="display-4"><i class="fas fa-shield-alt"></i> Kidnapping Crime Reporting System</h1>
+                <p class="lead">Every second counts. Report kidnapping incidents immediately for rapid response.</p>
+                <div class="mt-4">
+                    <a href="{% url 'reports:file' %}" class="btn btn-light btn-lg me-3">
+                        <i class="fas fa-exclamation-triangle"></i> Report Now
+                    </a>
+                    <a href="{% url 'reports:report-list' %}" class="btn btn-outline-light btn-lg">
+                        <i class="fas fa-search"></i> View Reports
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Features Section -->
+<div class="row mb-4">
+    <div class="col-md-4 mb-3">
+        <div class="card h-100">
+            <div class="card-body text-center">
+                <i class="fas fa-file-alt fa-3x text-primary mb-3"></i>
+                <h5 class="card-title">Quick Reporting</h5>
+                <p class="card-text">File detailed reports with evidence, witness information, and incident details in minutes.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="card h-100">
+            <div class="card-body text-center">
+                <i class="fas fa-user-secret fa-3x text-primary mb-3"></i>
+                <h5 class="card-title">Anonymous Option</h5>
+                <p class="card-text">Report anonymously to protect your identity while helping save lives.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="card h-100">
+            <div class="card-body text-center">
+                <i class="fas fa-clock fa-3x text-primary mb-3"></i>
+                <h5 class="card-title">Real-Time Tracking</h5>
+                <p class="card-text">Track the status of your report and receive updates from law enforcement.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Statistics Section -->
+<div class="row mb-4">
+    <div class="col-lg-12">
+        <h2 class="mb-4">System Statistics</h2>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card bg-info text-white">
+            <div class="card-body text-center">
+                <h3><i class="fas fa-file-alt"></i></h3>
+                <h2>{{ total_reports|default:"0" }}</h2>
+                <p>Total Reports</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card bg-warning text-white">
+            <div class="card-body text-center">
+                <h3><i class="fas fa-search"></i></h3>
+                <h2>{{ investigating|default:"0" }}</h2>
+                <p>Under Investigation</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card bg-success text-white">
+            <div class="card-body text-center">
+                <h3><i class="fas fa-check-circle"></i></h3>
+                <h2>{{ resolved|default:"0" }}</h2>
+                <p>Resolved Cases</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card bg-danger text-white">
+            <div class="card-body text-center">
+                <h3><i class="fas fa-exclamation-circle"></i></h3>
+                <h2>{{ critical|default:"0" }}</h2>
+                <p>Critical Cases</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- How It Works Section -->
+<div class="row mb-5">
+    <div class="col-lg-12">
+        <h2 class="mb-4">How It Works</h2>
+        <div class="card">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3 text-center mb-3">
+                        <div class="mb-3">
+                            <span class="badge bg-primary rounded-circle p-3" style="font-size: 1.5rem;">1</span>
+                        </div>
+                        <h5>Report Incident</h5>
+                        <p>Provide detailed information about the kidnapping incident including victim details, location, and circumstances.</p>
+                    </div>
+                    <div class="col-md-3 text-center mb-3">
+                        <div class="mb-3">
+                            <span class="badge bg-primary rounded-circle p-3" style="font-size: 1.5rem;">2</span>
+                        </div>
+                        <h5>Immediate Review</h5>
+                        <p>Our system alerts law enforcement immediately. Officers review and prioritize the case.</p>
+                    </div>
+                    <div class="col-md-3 text-center mb-3">
+                        <div class="mb-3">
+                            <span class="badge bg-primary rounded-circle p-3" style="font-size: 1.5rem;">3</span>
+                        </div>
+                        <h5>Investigation</h5>
+                        <p>Assigned officers conduct thorough investigation, gather evidence, and coordinate rescue efforts.</p>
+                    </div>
+                    <div class="col-md-3 text-center mb-3">
+                        <div class="mb-3">
+                            <span class="badge bg-primary rounded-circle p-3" style="font-size: 1.5rem;">4</span>
+                        </div>
+                        <h5>Updates & Resolution</h5>
+                        <p>Receive regular updates on case progress and resolution status through our notification system.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Call to Action -->
+<div class="row">
+    <div class="col-lg-12">
+        <div class="card bg-light">
+            <div class="card-body text-center py-5">
+                <h3>Time is Critical in Kidnapping Cases</h3>
+                <p class="lead">The first 24 hours are crucial. Don't wait - report immediately.</p>
+                <a href="{% url 'reports:file' %}" class="btn btn-danger btn-lg">
+                    <i class="fas fa-exclamation-triangle"></i> Report Kidnapping Now
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

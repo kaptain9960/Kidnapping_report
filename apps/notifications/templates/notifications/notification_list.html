@@ -1,0 +1,399 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Notifications - KCRS{% endblock %}
+
+{% block extra_css %}
+<style>
+    .notification-container {
+        max-width: 900px;
+        margin: 2rem auto;
+    }
+
+    .notification-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+        padding-bottom: 1.5rem;
+        border-bottom: 2px solid #e9ecef;
+    }
+
+    .notification-header h2 {
+        margin: 0;
+        color: #1e3a8a;
+        font-weight: 600;
+    }
+
+    .notification-actions {
+        display: flex;
+        gap: 10px;
+    }
+
+    .notification-actions .btn {
+        font-size: 0.875rem;
+        padding: 0.5rem 1rem;
+    }
+
+    .notification-filters {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 2rem;
+        flex-wrap: wrap;
+    }
+
+    .filter-btn {
+        padding: 0.5rem 1rem;
+        border: 1px solid #dee2e6;
+        background: white;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: all 0.3s;
+        font-size: 0.875rem;
+    }
+
+    .filter-btn:hover {
+        background: #f8f9fa;
+        border-color: #1e3a8a;
+    }
+
+    .filter-btn.active {
+        background: #1e3a8a;
+        color: white;
+        border-color: #1e3a8a;
+    }
+
+    .notification-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    .notification-item {
+        background: white;
+        border: 1px solid #e9ecef;
+        border-radius: 8px;
+        padding: 1.5rem;
+        margin-bottom: 1rem;
+        transition: all 0.3s;
+        display: flex;
+        gap: 1rem;
+        align-items: flex-start;
+    }
+
+    .notification-item:hover {
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        border-color: #1e3a8a;
+    }
+
+    .notification-item.unread {
+        background: #f0f4ff;
+        border-left: 4px solid #3b82f6;
+    }
+
+    .notification-icon {
+        flex-shrink: 0;
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+    }
+
+    .notification-icon.info {
+        background: #dbeafe;
+        color: #1e40af;
+    }
+
+    .notification-icon.success {
+        background: #d1fae5;
+        color: #065f46;
+    }
+
+    .notification-icon.warning {
+        background: #fed7aa;
+        color: #92400e;
+    }
+
+    .notification-icon.error {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+
+    .notification-icon.update {
+        background: #e0e7ff;
+        color: #3730a3;
+    }
+
+    .notification-content {
+        flex: 1;
+    }
+
+    .notification-title {
+        margin: 0 0 0.5rem 0;
+        color: #1f2937;
+        font-weight: 600;
+        font-size: 1rem;
+    }
+
+    .notification-message {
+        margin: 0 0 0.5rem 0;
+        color: #6b7280;
+        font-size: 0.925rem;
+        line-height: 1.5;
+    }
+
+    .notification-meta {
+        display: flex;
+        gap: 1rem;
+        font-size: 0.8rem;
+        color: #9ca3af;
+    }
+
+    .notification-time {
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+    }
+
+    .notification-actions-item {
+        display: flex;
+        gap: 0.5rem;
+        flex-shrink: 0;
+    }
+
+    .notification-actions-item button {
+        background: none;
+        border: none;
+        cursor: pointer;
+        color: #6b7280;
+        padding: 0.25rem 0.5rem;
+        border-radius: 4px;
+        transition: all 0.2s;
+        font-size: 0.85rem;
+    }
+
+    .notification-actions-item button:hover {
+        background: #f3f4f6;
+        color: #1f2937;
+    }
+
+    .mark-read-btn {
+        color: #3b82f6;
+    }
+
+    .delete-btn {
+        color: #ef4444;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 3rem 2rem;
+        background: white;
+        border: 1px dashed #e9ecef;
+        border-radius: 8px;
+    }
+
+    .empty-state i {
+        font-size: 3rem;
+        color: #d1d5db;
+        margin-bottom: 1rem;
+        display: block;
+    }
+
+    .empty-state h3 {
+        color: #6b7280;
+        margin-bottom: 0.5rem;
+        font-weight: 600;
+    }
+
+    .empty-state p {
+        color: #9ca3af;
+        margin: 0;
+    }
+
+    .notification-badge {
+        display: inline-block;
+        padding: 0.25rem 0.75rem;
+        border-radius: 12px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        margin-left: 0.5rem;
+    }
+
+    .badge-new {
+        background: #dbeafe;
+        color: #1e40af;
+    }
+
+    .badge-update {
+        background: #e0e7ff;
+        color: #3730a3;
+    }
+
+    .badge-resolved {
+        background: #d1fae5;
+        color: #065f46;
+    }
+
+    .badge-urgent {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+
+    .notification-stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+
+    .stat-card {
+        background: white;
+        padding: 1.5rem;
+        border-radius: 8px;
+        border: 1px solid #e9ecef;
+        text-align: center;
+    }
+
+    .stat-card h4 {
+        margin: 0 0 0.5rem 0;
+        color: #6b7280;
+        font-weight: 500;
+        font-size: 0.875rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .stat-card .number {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #1e3a8a;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="notification-container">
+    <!-- Header with Actions -->
+    <div class="notification-header">
+        <h2><i class="fas fa-bell"></i> Notifications</h2>
+        <div class="notification-actions">
+            {% if notifications %}
+            <button class="btn btn-sm btn-outline-primary" onclick="markAllAsRead()">
+                <i class="fas fa-check-double"></i> Mark All as Read
+            </button>
+            <a href="{% url 'notifications:mark_all_as_read' %}" class="btn btn-sm btn-outline-secondary">
+                <i class="fas fa-sync"></i> Refresh
+            </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Statistics -->
+    {% if notifications %}
+    <div class="notification-stats">
+        <div class="stat-card">
+            <h4>Total</h4>
+            <div class="number">{{ notifications|length }}</div>
+        </div>
+        <div class="stat-card">
+            <h4>Unread</h4>
+            <div class="number">{{ unread_count }}</div>
+        </div>
+        <div class="stat-card">
+            <h4>Read</h4>
+            <div class="number">{{ read_count }}</div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Notifications List -->
+    {% if notifications %}
+        <ul class="notification-list">
+            {% for notification in notifications %}
+            <li class="notification-item {% if not notification.is_read %}unread{% endif %}">
+                <!-- Icon -->
+                <div class="notification-icon {% if 'report' in notification.notification_type %}info{% elif 'update' in notification.notification_type %}update{% elif 'resolved' in notification.notification_type %}success{% elif 'urgent' in notification.notification_type %}error{% else %}warning{% endif %}">
+                    {% if 'report' in notification.notification_type %}
+                        <i class="fas fa-file-alt"></i>
+                    {% elif 'update' in notification.notification_type %}
+                        <i class="fas fa-edit"></i>
+                    {% elif 'resolved' in notification.notification_type %}
+                        <i class="fas fa-check-circle"></i>
+                    {% elif 'urgent' in notification.notification_type %}
+                        <i class="fas fa-exclamation-circle"></i>
+                    {% else %}
+                        <i class="fas fa-bell"></i>
+                    {% endif %}
+                </div>
+
+                <!-- Content -->
+                <div class="notification-content">
+                    <h3 class="notification-title">
+                        {{ notification.title }}
+                        {% if not notification.is_read %}
+                        <span class="notification-badge badge-new">NEW</span>
+                        {% endif %}
+                    </h3>
+                    <p class="notification-message">{{ notification.message }}</p>
+                    <div class="notification-meta">
+                        <span class="notification-time">
+                            <i class="fas fa-clock"></i>
+                            {{ notification.created_at|timesince }} ago
+                        </span>
+                        {% if notification.notification_type %}
+                        <span class="notification-type">
+                            <i class="fas fa-tag"></i>
+                            {{ notification.notification_type|title }}
+                        </span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Actions -->
+                <div class="notification-actions-item">
+                    {% if not notification.is_read %}
+                    <a href="{% url 'notifications:mark_as_read' notification.id %}" 
+                       class="mark-read-btn" 
+                       title="Mark as read">
+                        <i class="fas fa-check"></i> Mark Read
+                    </a>
+                    {% endif %}
+                    <form method="POST" action="{% url 'notifications:delete' notification.id %}" 
+                          style="display: inline;" 
+                          onsubmit="return confirm('Delete this notification?');">
+                        {% csrf_token %}
+                        <button type="submit" class="delete-btn" title="Delete notification">
+                            <i class="fas fa-trash"></i> Delete
+                        </button>
+                    </form>
+                </div>
+            </li>
+            {% endfor %}
+        </ul>
+
+        <!-- Pagination Info -->
+        <div style="margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid #e9ecef; color: #6b7280; text-align: center; font-size: 0.875rem;">
+            Showing {{ notifications|length }} notification{{ notifications|length|pluralize }}
+        </div>
+    {% else %}
+        <!-- Empty State -->
+        <div class="empty-state">
+            <i class="fas fa-inbox"></i>
+            <h3>No notifications yet</h3>
+            <p>You're all caught up! Check back later for updates on your reports.</p>
+        </div>
+    {% endif %}
+</div>
+
+<script>
+function markAllAsRead() {
+    if (confirm('Mark all notifications as read?')) {
+        window.location.href = "{% url 'notifications:mark_all_as_read' %}";
+    }
+}
+</script>
+{% endblock %}

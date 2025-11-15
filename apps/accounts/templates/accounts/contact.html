@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block title %}Contact - KCRS{% endblock %}
+{% block content %}
+<div class="row">
+    <div class="col-lg-8">
+        <h1>Contact Us</h1>
+        <p class="lead">For emergencies, always call 911 first.</p>
+        
+        <div class="card mb-4">
+            <div class="card-body">
+                <h4>Emergency Contacts</h4>
+                <p>
+                    <strong>Emergency Hotline:</strong> 911<br>
+                    <strong>Non-Emergency Line:</strong> (555) 123-4567<br>
+                    <strong>Tips & Information:</strong> tips@kcrs.gov<br>
+                    <strong>Technical Support:</strong> support@kcrs.gov
+                </p>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-body">
+                <h4>Office Location</h4>
+                <p>
+                    123 Main Street<br>
+                    Suite 400<br>
+                    City, State 12345
+                </p>
+                <p>
+                    <strong>Office Hours:</strong><br>
+                    Monday - Friday: 8:00 AM - 6:00 PM<br>
+                    <em>Emergency reporting available 24/7 online</em>
+                </p>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card bg-danger text-white">
+            <div class="card-body">
+                <h4><i class="fas fa-exclamation-triangle"></i> Emergency?</h4>
+                <p>If someone is in immediate danger:</p>
+                <h2 class="text-center">CALL 911</h2>
+                <p class="text-center mb-0">Then file a report here for documentation</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

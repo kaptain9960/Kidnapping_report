@@ -1,0 +1,665 @@
+{% extends 'base.html' %}
+{% block title %}File Report - KCRS{% endblock %}
+{% block content %}
+<style>
+    .upload-area {
+        border: 2px dashed #dee2e6;
+        border-radius: 8px;
+        padding: 30px;
+        text-align: center;
+        background-color: #f8f9fa;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+    .upload-area:hover {
+        border-color: #007bff;
+        background-color: #e7f3ff;
+    }
+    .upload-area.dragover {
+        border-color: #28a745;
+        background-color: #d4edda;
+    }
+    .file-preview {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 15px;
+        margin-top: 15px;
+    }
+    .file-item {
+        position: relative;
+        width: 120px;
+        height: 120px;
+        border: 1px solid #dee2e6;
+        border-radius: 8px;
+        overflow: hidden;
+        background: #fff;
+    }
+    .file-item img, .file-item video {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    .file-item .file-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 100%;
+        font-size: 48px;
+        color: #6c757d;
+    }
+    .file-item .remove-btn {
+        position: absolute;
+        top: 5px;
+        right: 5px;
+        background: rgba(220, 53, 69, 0.9);
+        color: white;
+        border: none;
+        border-radius: 50%;
+        width: 25px;
+        height: 25px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .file-item .file-name {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: rgba(0,0,0,0.7);
+        color: white;
+        padding: 5px;
+        font-size: 10px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .recording-controls {
+        display: flex;
+        gap: 10px;
+        justify-content: center;
+        align-items: center;
+        margin-top: 15px;
+    }
+    .recording-indicator {
+        display: none;
+        align-items: center;
+        gap: 10px;
+        color: #dc3545;
+        font-weight: bold;
+    }
+    .recording-indicator.active {
+        display: flex;
+    }
+    .pulse {
+        width: 12px;
+        height: 12px;
+        background: #dc3545;
+        border-radius: 50%;
+        animation: pulse 1.5s infinite;
+    }
+    @keyframes pulse {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.3; }
+    }
+    .audio-player {
+        width: 100%;
+        margin-top: 10px;
+    }
+    .form-control, .form-select {
+        border-radius: 5px;
+        border: 1px solid #ced4da;
+        padding: 10px 12px;
+        font-size: 0.95rem;
+        min-height: 38px;
+        display: block;
+        width: 100%;
+        background-color: #fff;
+    }
+    .form-control:focus, .form-select:focus {
+        border-color: #80bdff;
+        box-shadow: 0 0 0 0.2rem rgba(0,123,255,.25);
+        outline: none;
+    }
+    textarea.form-control {
+        min-height: 100px;
+        resize: vertical;
+    }
+</style>
+
+<div class="row justify-content-center">
+    <div class="col-md-10">
+        <div class="card">
+            <div class="card-header bg-danger text-white">
+                <h4><i class="fas fa-exclamation-triangle"></i> File Kidnapping Report</h4>
+                <p class="mb-0">Please provide as much detail as possible. Every detail matters.</p>
+            </div>
+            <div class="card-body">
+               <form method="post" enctype="multipart/form-data" id="reportForm" action="{% url 'reports:report-form' %}">                    {% csrf_token %}
+                    
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle"></i> All information is confidential and will only be shared with authorized law enforcement personnel.
+                    </div>
+
+                    <!-- Display Form Errors -->
+                    {% if form.non_field_errors %}
+                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                        <strong>Error:</strong>
+                        {% for error in form.non_field_errors %}
+                            <div>{{ error }}</div>
+                        {% endfor %}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                    {% endif %}
+
+                    <!-- Report Title -->
+                    <div class="mb-3">
+                        <label for="id_title" class="form-label fw-bold">
+                            <i class="fas fa-heading"></i> Report Title <span class="text-danger">*</span>
+                        </label>
+                        <input type="text" class="form-control" id="id_title" name="title" placeholder="Enter a brief title for your report" required>
+                        <small class="text-muted d-block mt-1">Provide a brief summary of the report</small>
+                    </div>
+
+                    <!-- Report Description -->
+                    <div class="mb-3">
+                        <label for="id_description" class="form-label fw-bold">
+                            <i class="fas fa-align-left"></i> Description <span class="text-danger">*</span>
+                        </label>
+                        <textarea class="form-control" id="id_description" name="description" rows="6" placeholder="Provide detailed information about the incident..." required></textarea>
+                        <small class="text-muted d-block mt-1">Provide detailed information about the incident</small>
+                    </div>
+
+                    <hr>
+                    
+                    <!-- Anonymous Option -->
+                    <div class="mb-3">
+                        <div class="form-check">
+                            <input type="checkbox" class="form-check-input" id="id_anonymous" name="anonymous">
+                            <label class="form-check-label" for="id_anonymous">Report Anonymously</label>
+                        </div>
+                        <small class="text-muted">Check this if you wish to remain anonymous</small>
+                    </div>
+                    
+                    <hr>
+                    
+                    <!-- Victim Information -->
+                    <h5 class="text-primary"><i class="fas fa-user"></i> Victim Information</h5>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="victim_name">Victim Name*</label>
+                            <input type="text" class="form-control" id="victim_name" name="victim_name" required placeholder="Enter victim's full name">
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label for="victim_age">Age*</label>
+                            <input type="number" class="form-control" id="victim_age" name="victim_age" required placeholder="Age" min="0" max="150">
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label for="victim_gender">Gender*</label>
+                            <select class="form-select" id="victim_gender" name="victim_gender" required>
+                                <option value="">Select</option>
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="victim_description">Physical Description*</label>
+                        <textarea class="form-control" id="victim_description" name="victim_description" rows="3" required placeholder="Height, weight, hair color, eye color, clothing, distinguishing features (scars, tattoos, etc.)"></textarea>
+                        <small class="text-muted">Height, weight, hair color, clothing, distinguishing features</small>
+                    </div>
+                    
+                    <!-- Enhanced Photo Upload Section -->
+                    <div class="mb-3">
+                        <label><i class="fas fa-camera"></i> Victim Photo(s)</label>
+                        <div class="upload-area" id="photoUploadArea">
+                            <i class="fas fa-cloud-upload-alt fa-3x text-muted mb-3"></i>
+                            <p class="mb-2"><strong>Click to upload or drag and drop</strong></p>
+                            <p class="text-muted small">Supports: JPG, PNG, GIF (Max 5MB each)</p>
+                            <input type="file" id="photoInput" name="victim_photos" multiple accept="image/*" style="display: none;">
+                        </div>
+                        <div id="photoPreview" class="file-preview"></div>
+                    </div>
+                    
+                    <hr>
+                    
+                    <!-- Incident Details -->
+                    <h5 class="text-primary"><i class="fas fa-map-marker-alt"></i> Incident Details</h5>
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label for="incident_date">Date*</label>
+                            <input type="date" class="form-control" id="incident_date" name="incident_date" required>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="incident_time">Time*</label>
+                            <input type="time" class="form-control" id="incident_time" name="incident_time" required>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="incident_timezone">Time Zone</label>
+                            <select class="form-select" id="incident_timezone" name="incident_timezone">
+                                <option value="WAT">WAT (Nigeria)</option>
+                                <option value="EST">EST</option>
+                                <option value="CST">CST</option>
+                                <option value="PST">PST</option>
+                                <option value="GMT">GMT</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="incident_location">Location*</label>
+                        <input type="text" class="form-control" id="incident_location" name="incident_location" required placeholder="Exact address or detailed location description">
+                        <small class="text-muted">Exact address or description of location</small>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label for="incident_city">City*</label>
+                            <input type="text" class="form-control" id="incident_city" name="incident_city" required placeholder="City">
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="incident_state">State/Region*</label>
+                            <input type="text" class="form-control" id="incident_state" name="incident_state" required placeholder="State or Region">
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="incident_country">Country*</label>
+                            <input type="text" class="form-control" id="incident_country" name="incident_country" required placeholder="Country" value="Nigeria">
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="gps_latitude">GPS Latitude (if available)</label>
+                            <input type="text" class="form-control" id="gps_latitude" name="gps_latitude" placeholder="e.g., 6.5244">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="gps_longitude">GPS Longitude (if available)</label>
+                            <input type="text" class="form-control" id="gps_longitude" name="gps_longitude" placeholder="e.g., 3.3792">
+                        </div>
+                    </div>
+                    
+                    <hr>
+                    
+                    <!-- Circumstances -->
+                    <h5 class="text-primary"><i class="fas fa-file-alt"></i> What Happened?</h5>
+                    <div class="mb-3">
+                        <label for="circumstances">Detailed Description*</label>
+                        <textarea class="form-control" id="circumstances" name="circumstances" rows="6" required placeholder="Describe what happened in detail. Include the sequence of events, who was involved, what was said, any weapons used, direction of travel, etc."></textarea>
+                        <small class="text-muted">Describe what happened in detail</small>
+                    </div>
+                    
+                    <!-- Voice Recording Feature -->
+                    <div class="mb-3">
+                        <label><i class="fas fa-microphone"></i> Voice Statement (Optional)</label>
+                        <div class="card bg-light">
+                            <div class="card-body">
+                                <p class="text-muted small mb-2">Record your statement instead of typing</p>
+                                <div class="recording-controls">
+                                    <button type="button" class="btn btn-danger" id="startRecording">
+                                        <i class="fas fa-microphone"></i> Start Recording
+                                    </button>
+                                    <button type="button" class="btn btn-secondary" id="stopRecording" style="display: none;">
+                                        <i class="fas fa-stop"></i> Stop Recording
+                                    </button>
+                                    <div class="recording-indicator" id="recordingIndicator">
+                                        <div class="pulse"></div>
+                                        <span id="recordingTime">00:00</span>
+                                    </div>
+                                </div>
+                                <div id="audioPlayback" style="display: none; margin-top: 15px;">
+                                    <audio controls class="audio-player" id="audioPlayer"></audio>
+                                    <button type="button" class="btn btn-sm btn-danger mt-2" id="deleteAudio">
+                                        <i class="fas fa-trash"></i> Delete Recording
+                                    </button>
+                                </div>
+                                <input type="hidden" id="audioData" name="audio_statement">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="number_of_suspects">Number of Suspects</label>
+                            <input type="number" class="form-control" id="number_of_suspects" name="number_of_suspects" placeholder="Number" min="0">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="weapons_used">Weapons Used</label>
+                            <input type="text" class="form-control" id="weapons_used" name="weapons_used" placeholder="e.g., Gun, Knife, None visible">
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="suspect_description">Suspect Description</label>
+                        <textarea class="form-control" id="suspect_description" name="suspect_description" rows="4" placeholder="Physical appearance (height, build, skin tone, hair), clothing, distinguishing features, accent or language spoken, behavior"></textarea>
+                        <small class="text-muted">Physical appearance, clothing, behavior</small>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="vehicle_description">Vehicle Description</label>
+                            <textarea class="form-control" id="vehicle_description" name="vehicle_description" rows="3" placeholder="Make, model, color, year, body type"></textarea>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="vehicle_license_plate">License Plate Number</label>
+                            <input type="text" class="form-control" id="vehicle_license_plate" name="vehicle_license_plate" placeholder="e.g., ABC-123-XY">
+                            <small class="text-muted">If visible or known</small>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="direction_of_travel">Direction of Travel</label>
+                        <input type="text" class="form-control" id="direction_of_travel" name="direction_of_travel" placeholder="e.g., Heading north on Main Street towards Highway 1">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="witnesses">Witnesses</label>
+                        <textarea class="form-control" id="witnesses" name="witnesses" rows="3" placeholder="Names and contact information of any witnesses (if known)"></textarea>
+                    </div>
+                    
+                    <hr>
+                    
+                    <!-- Evidence Upload Section -->
+                    <h5 class="text-primary"><i class="fas fa-folder-open"></i> Evidence & Media</h5>
+                    
+                    <!-- Video Upload -->
+                    <div class="mb-3">
+                        <label><i class="fas fa-video"></i> Video Evidence</label>
+                        <div class="upload-area" id="videoUploadArea">
+                            <i class="fas fa-file-video fa-3x text-muted mb-3"></i>
+                            <p class="mb-2"><strong>Upload video evidence</strong></p>
+                            <p class="text-muted small">Supports: MP4, AVI, MOV (Max 50MB)</p>
+                            <input type="file" id="videoInput" name="evidence_videos" multiple accept="video/*" style="display: none;">
+                        </div>
+                        <div id="videoPreview" class="file-preview"></div>
+                    </div>
+                    
+                    <!-- Document Upload -->
+                    <div class="mb-3">
+                        <label><i class="fas fa-file-pdf"></i> Documents</label>
+                        <div class="upload-area" id="documentUploadArea">
+                            <i class="fas fa-file-alt fa-3x text-muted mb-3"></i>
+                            <p class="mb-2"><strong>Upload relevant documents</strong></p>
+                            <p class="text-muted small">Supports: PDF, DOC, DOCX, TXT (Max 10MB)</p>
+                            <input type="file" id="documentInput" name="evidence_documents" multiple accept=".pdf,.doc,.docx,.txt" style="display: none;">
+                        </div>
+                        <div id="documentPreview" class="file-preview"></div>
+                    </div>
+                    
+                    <!-- Screenshot/Additional Photos -->
+                    <div class="mb-3">
+                        <label><i class="fas fa-images"></i> Additional Evidence Photos</label>
+                        <div class="upload-area" id="evidencePhotoUploadArea">
+                            <i class="fas fa-camera-retro fa-3x text-muted mb-3"></i>
+                            <p class="mb-2"><strong>Screenshots, CCTV footage, or other images</strong></p>
+                            <p class="text-muted small">Text messages, social media posts, location screenshots</p>
+                            <input type="file" id="evidencePhotoInput" name="evidence_photos" multiple accept="image/*" style="display: none;">
+                        </div>
+                        <div id="evidencePhotoPreview" class="file-preview"></div>
+                    </div>
+                    
+                    <hr>
+                    
+                    <!-- Additional Information -->
+                    <h5 class="text-primary"><i class="fas fa-plus-circle"></i> Additional Information</h5>
+                    <div class="mb-3">
+                        <label for="ransom_demand">Ransom Demand</label>
+                        <textarea class="form-control" id="ransom_demand" name="ransom_demand" rows="3" placeholder="If a ransom has been demanded, provide details including amount, payment method, and communication method"></textarea>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="previous_threats">Previous Threats or Incidents</label>
+                        <textarea class="form-control" id="previous_threats" name="previous_threats" rows="3" placeholder="Any previous threats, stalking, or suspicious activity related to the victim"></textarea>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="police_report_number">Police Report Number (if already filed)</label>
+                        <input type="text" class="form-control" id="police_report_number" name="police_report_number" placeholder="e.g., RPT-2024-123456">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="additional_info">Any Other Information</label>
+                        <textarea class="form-control" id="additional_info" name="additional_info" rows="4" placeholder="Any other details you think might be helpful"></textarea>
+                    </div>
+                    
+                    <hr>
+                    
+                    <!-- Contact Information -->
+                    <div id="contactInfo" style="display: none;">
+                        <h5 class="text-primary"><i class="fas fa-address-card"></i> Your Contact Information</h5>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="contact_name">Your Name</label>
+                                <input type="text" class="form-control" id="contact_name" name="contact_name" placeholder="Full name">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="relationship_to_victim">Relationship to Victim</label>
+                                <select class="form-select" id="relationship_to_victim" name="relationship_to_victim">
+                                    <option value="">Select</option>
+                                    <option value="Parent">Parent</option>
+                                    <option value="Sibling">Sibling</option>
+                                    <option value="Spouse">Spouse</option>
+                                    <option value="Child">Child</option>
+                                    <option value="Friend">Friend</option>
+                                    <option value="Neighbor">Neighbor</option>
+                                    <option value="Witness">Witness</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="contact_phone">Phone Number</label>
+                                <input type="tel" class="form-control" id="contact_phone" name="contact_phone" placeholder="+234 XXX XXX XXXX">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="contact_email">Email</label>
+                                <input type="email" class="form-control" id="contact_email" name="contact_email" placeholder="your.email@example.com">
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="contact_address">Address</label>
+                            <textarea class="form-control" id="contact_address" name="contact_address" rows="2" placeholder="Your full address"></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label for="preferred_contact_method">Preferred Contact Method</label>
+                            <select class="form-select" id="preferred_contact_method" name="preferred_contact_method">
+                                <option value="Phone">Phone</option>
+                                <option value="Email">Email</option>
+                                <option value="SMS">SMS</option>
+                                <option value="WhatsApp">WhatsApp</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="alert alert-warning mt-3">
+                        <strong><i class="fas fa-exclamation-circle"></i> Important:</strong> False reporting is a crime. Only submit accurate information.
+                    </div>
+                    
+                    <button type="submit" class="btn btn-danger btn-lg w-100">
+                        <i class="fas fa-paper-plane"></i> Submit Report
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Toggle contact info based on anonymous checkbox
+    const anonymousCheckbox = document.getElementById('id_anonymous');
+    const contactInfo = document.getElementById('contactInfo');
+    
+    function toggleContactInfo() {
+        if (anonymousCheckbox.checked) {
+            contactInfo.style.display = 'none';
+        } else {
+            contactInfo.style.display = 'block';
+        }
+    }
+    
+    anonymousCheckbox.addEventListener('change', toggleContactInfo);
+    toggleContactInfo();
+    
+    // File upload handlers
+    const uploadAreas = [
+        { area: 'photoUploadArea', input: 'photoInput', preview: 'photoPreview', type: 'image' },
+        { area: 'videoUploadArea', input: 'videoInput', preview: 'videoPreview', type: 'video' },
+        { area: 'documentUploadArea', input: 'documentInput', preview: 'documentPreview', type: 'document' },
+        { area: 'evidencePhotoUploadArea', input: 'evidencePhotoInput', preview: 'evidencePhotoPreview', type: 'image' }
+    ];
+    
+    uploadAreas.forEach(config => {
+        const area = document.getElementById(config.area);
+        const input = document.getElementById(config.input);
+        const preview = document.getElementById(config.preview);
+        
+        // Click to upload
+        area.addEventListener('click', () => input.click());
+        
+        // Drag and drop
+        area.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            area.classList.add('dragover');
+        });
+        
+        area.addEventListener('dragleave', () => {
+            area.classList.remove('dragover');
+        });
+        
+        area.addEventListener('drop', (e) => {
+            e.preventDefault();
+            area.classList.remove('dragover');
+            const files = e.dataTransfer.files;
+            handleFiles(files, preview, config.type, input);
+        });
+        
+        // File input change
+        input.addEventListener('change', (e) => {
+            handleFiles(e.target.files, preview, config.type, input);
+        });
+    });
+    
+    function handleFiles(files, previewContainer, type, inputElement) {
+        Array.from(files).forEach(file => {
+            const reader = new FileReader();
+            
+            reader.onload = (e) => {
+                const fileItem = document.createElement('div');
+                fileItem.className = 'file-item';
+                
+                if (type === 'image') {
+                    fileItem.innerHTML = `
+                        <img src="${e.target.result}" alt="Preview">
+                        <button type="button" class="remove-btn" onclick="this.parentElement.remove()">×</button>
+                        <div class="file-name">${file.name}</div>
+                    `;
+                } else if (type === 'video') {
+                    fileItem.innerHTML = `
+                        <video src="${e.target.result}"></video>
+                        <button type="button" class="remove-btn" onclick="this.parentElement.remove()">×</button>
+                        <div class="file-name">${file.name}</div>
+                    `;
+                } else if (type === 'document') {
+                    const icon = getFileIcon(file.name);
+                    fileItem.innerHTML = `
+                        <div class="file-icon"><i class="${icon}"></i></div>
+                        <button type="button" class="remove-btn" onclick="this.parentElement.remove()">×</button>
+                        <div class="file-name">${file.name}</div>
+                    `;
+                }
+                
+                previewContainer.appendChild(fileItem);
+            };
+            
+            reader.readAsDataURL(file);
+        });
+    }
+    
+    function getFileIcon(filename) {
+        const ext = filename.split('.').pop().toLowerCase();
+        const icons = {
+            'pdf': 'fas fa-file-pdf',
+            'doc': 'fas fa-file-word',
+            'docx': 'fas fa-file-word',
+            'txt': 'fas fa-file-alt'
+        };
+        return icons[ext] || 'fas fa-file';
+    }
+    
+    // Audio recording
+    let mediaRecorder;
+    let audioChunks = [];
+    let recordingStartTime;
+    let recordingInterval;
+    
+    const startRecordingBtn = document.getElementById('startRecording');
+    const stopRecordingBtn = document.getElementById('stopRecording');
+    const recordingIndicator = document.getElementById('recordingIndicator');
+    const recordingTime = document.getElementById('recordingTime');
+    const audioPlayback = document.getElementById('audioPlayback');
+    const audioPlayer = document.getElementById('audioPlayer');
+    const deleteAudioBtn = document.getElementById('deleteAudio');
+    const audioDataInput = document.getElementById('audioData');
+    
+    startRecordingBtn.addEventListener('click', async () => {
+        try {
+            const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            mediaRecorder = new MediaRecorder(stream);
+            audioChunks = [];
+            
+            mediaRecorder.ondataavailable = (event) => {
+                audioChunks.push(event.data);
+            };
+            
+            mediaRecorder.onstop = () => {
+                const audioBlob = new Blob(audioChunks, { type: 'audio/wav' });
+                const audioUrl = URL.createObjectURL(audioBlob);
+                audioPlayer.src = audioUrl;
+                
+                // Convert to base64 for form submission
+                const reader = new FileReader();
+                reader.readAsDataURL(audioBlob);
+                reader.onloadend = () => {
+                    audioDataInput.value = reader.result;
+                };
+                
+                audioPlayback.style.display = 'block';
+                stream.getTracks().forEach(track => track.stop());
+            };
+            
+            mediaRecorder.start();
+            startRecordingBtn.style.display = 'none';
+            stopRecordingBtn.style.display = 'inline-block';
+            recordingIndicator.classList.add('active');
+            
+            recordingStartTime = Date.now();
+            recordingInterval = setInterval(() => {
+                const elapsed = Math.floor((Date.now() - recordingStartTime) / 1000);
+                const minutes = Math.floor(elapsed / 60).toString().padStart(2, '0');
+                const seconds = (elapsed % 60).toString().padStart(2, '0');
+                recordingTime.textContent = `${minutes}:${seconds}`;
+            }, 1000);
+            
+        } catch (err) {
+            alert('Could not access microphone. Please check permissions.');
+            console.error('Error accessing microphone:', err);
+        }
+    });
+    
+    stopRecordingBtn.addEventListener('click', () => {
+        mediaRecorder.stop();
+        stopRecordingBtn.style.display = 'none';
+        startRecordingBtn.style.display = 'inline-block';
+        recordingIndicator.classList.remove('active');
+        clearInterval(recordingInterval);
+    });
+    
+    deleteAudioBtn.addEventListener('click', () => {
+        audioPlayer.src = '';
+        audioDataInput.value = '';
+        audioPlayback.style.display = 'none';
+        recordingTime.textContent = '00:00';
+    });
+});
+</script>
+{% endblock %}

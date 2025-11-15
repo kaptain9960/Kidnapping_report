@@ -1,0 +1,138 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard - KCRS{% endblock %}
+{% block content %}
+<h2>Welcome, {{ user.get_full_name|default:user.username }}!</h2>
+<p class="text-muted">{{ profile.get_user_type_display }}</p>
+
+<div class="row mt-4">
+    {% if profile.is_citizen %}
+    <!-- Citizen Dashboard -->
+    <div class="col-md-3 mb-3">
+        <div class="card bg-primary text-white">
+            <div class="card-body">
+                <h3>{{ reports_count }}</h3>
+                <p>My Reports</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card bg-warning text-white">
+            <div class="card-body">
+                <h3>{{ pending_reports }}</h3>
+                <p>Pending</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-12 mt-3">
+        <div class="card">
+            <div class="card-header">
+                <h5>My Recent Reports</h5>
+            </div>
+            <div class="card-body">
+                <a href="{% url 'reports:my_reports' %}" class="btn btn-primary">View All Reports</a>
+            </div>
+        </div>
+    </div>
+    
+    {% elif profile.is_officer %}
+    <!-- Officer Dashboard -->
+    <div class="col-md-3 mb-3">
+        <div class="card bg-info text-white">
+            <div class="card-body">
+                <h3>{{ total_cases }}</h3>
+                <p>Total Cases</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card bg-warning text-white">
+            <div class="card-body">
+                <h3>{{ active_cases }}</h3>
+                <p>Active Cases</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card bg-danger text-white">
+            <div class="card-body">
+                <h3>{{ critical_cases }}</h3>
+                <p>Critical</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-12 mt-3">
+        <div class="card">
+            <div class="card-header">
+                <h5>My Active Cases</h5>
+            </div>
+            <div class="card-body">
+                <a href="{% url 'law_enforcement:my_cases' %}" class="btn btn-primary">View All Cases</a>
+            </div>
+        </div>
+    </div>
+    
+    {% elif profile.is_admin %}
+    <!-- Admin Dashboard -->
+    <div class="col-md-3 mb-3">
+        <div class="card bg-primary text-white">
+            <div class="card-body">
+                <h3>{{ total_reports }}</h3>
+                <p>Total Reports</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card bg-warning text-white">
+            <div class="card-body">
+                <h3>{{ pending_reports }}</h3>
+                <p>Pending</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card bg-info text-white">
+            <div class="card-body">
+                <h3>{{ investigating_reports }}</h3>
+                <p>Investigating</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card bg-success text-white">
+            <div class="card-body">
+                <h3>{{ resolved_reports }}</h3>
+                <p>Resolved</p>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Notifications -->
+<div class="row mt-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h5>Recent Notifications</h5>
+            </div>
+            <div class="card-body">
+                {% if notifications %}
+                <div class="list-group">
+                    {% for notification in notifications %}
+                    <a href="{% url 'notifications:mark_read' notification.id %}" class="list-group-item list-group-item-action">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h6 class="mb-1">{{ notification.title }}</h6>
+                            <small>{{ notification.created_at|timesince }} ago</small>
+                        </div>
+                        <p class="mb-1">{{ notification.message }}</p>
+                    </a>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p>No new notifications</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

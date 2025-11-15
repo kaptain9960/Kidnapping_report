@@ -1,0 +1,325 @@
+{% extends 'base.html' %}
+
+{% block title %}Law Enforcement Dashboard - KCRS{% endblock %}
+
+{% block extra_css %}
+<style>
+    .stat-card {
+        transition: transform 0.2s;
+    }
+    .stat-card:hover {
+        transform: translateY(-5px);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-12">
+        <h2><i class="fas fa-shield-alt"></i> Law Enforcement Dashboard</h2>
+        <p class="text-muted">Welcome back, Officer {{ user.get_full_name }}</p>
+    </div>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row mb-4">
+    <div class="col-md-3 mb-3">
+        <div class="card shadow stat-card bg-primary text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-uppercase mb-2">Total Cases</h6>
+                        <h2 class="mb-0">{{ total_cases }}</h2>
+                    </div>
+                    <div>
+                        <i class="fas fa-folder-open fa-3x opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer bg-dark bg-opacity-25">
+                <a href="{% url 'law_enforcement:case_list' %}" class="text-white small text-decoration-none">
+                    View all cases <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3 mb-3">
+        <div class="card shadow stat-card bg-warning text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-uppercase mb-2">Pending</h6>
+                        <h2 class="mb-0">{{ pending_cases }}</h2>
+                    </div>
+                    <div>
+                        <i class="fas fa-clock fa-3x opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer bg-dark bg-opacity-25">
+                <a href="{% url 'law_enforcement:case_list' %}?status=pending" class="text-white small text-decoration-none">
+                    View pending <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3 mb-3">
+        <div class="card shadow stat-card bg-info text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-uppercase mb-2">Investigating</h6>
+                        <h2 class="mb-0">{{ investigating_cases }}</h2>
+                    </div>
+                    <div>
+                        <i class="fas fa-search fa-3x opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer bg-dark bg-opacity-25">
+                <a href="{% url 'law_enforcement:case_list' %}?status=investigating" class="text-white small text-decoration-none">
+                    View active <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3 mb-3">
+        <div class="card shadow stat-card bg-danger text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-uppercase mb-2">Critical</h6>
+                        <h2 class="mb-0">{{ critical_cases }}</h2>
+                    </div>
+                    <div>
+                        <i class="fas fa-exclamation-triangle fa-3x opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer bg-dark bg-opacity-25">
+                <a href="{% url 'law_enforcement:case_list' %}?priority=critical" class="text-white small text-decoration-none">
+                    View critical <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="card shadow">
+            <div class="card-header bg-dark text-white">
+                <h5 class="mb-0"><i class="fas fa-bolt"></i> Quick Actions</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3 mb-3">
+                        <a href="{% url 'law_enforcement:case_list' %}" class="btn btn-outline-primary w-100 py-3">
+                            <i class="fas fa-folder-open fa-2x mb-2 d-block"></i>
+                            View All Cases
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <a href="{% url 'law_enforcement:my_cases' %}" class="btn btn-outline-info w-100 py-3">
+                            <i class="fas fa-user-shield fa-2x mb-2 d-block"></i>
+                            My Assigned Cases
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <a href="{% url 'reports:list' %}" class="btn btn-outline-success w-100 py-3">
+                            <i class="fas fa-search fa-2x mb-2 d-block"></i>
+                            Search Reports
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <a href="{% url 'analytics:dashboard' %}" class="btn btn-outline-warning w-100 py-3">
+                            <i class="fas fa-chart-bar fa-2x mb-2 d-block"></i>
+                            Analytics
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Cases & My Active Cases -->
+<div class="row">
+    <!-- Recent Cases -->
+    <div class="col-md-8 mb-4">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="fas fa-clock"></i> Recent Cases</h5>
+                <a href="{% url 'law_enforcement:case_list' %}" class="btn btn-sm btn-light">View All</a>
+            </div>
+            <div class="card-body p-0">
+                {% if recent_cases %}
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Case ID</th>
+                                <th>Victim</th>
+                                <th>Location</th>
+                                <th>Status</th>
+                                <th>Priority</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for case in recent_cases %}
+                            <tr>
+                                <td>
+                                    <strong class="font-monospace">#{{ case.report_id.hex|slice:":8" }}</strong>
+                                </td>
+                                <td>
+                                    <strong>{{ case.victim_name }}</strong><br>
+                                    <small class="text-muted">{{ case.incident_date|date:"M d" }}</small>
+                                </td>
+                                <td>{{ case.incident_city }}</td>
+                                <td>
+                                    <span class="badge badge-{{ case.status }}">
+                                        {{ case.get_status_display }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="badge bg-{% if case.priority == 'critical' %}danger{% elif case.priority == 'high' %}warning{% elif case.priority == 'medium' %}info{% else %}success{% endif %}">
+                                        {{ case.get_priority_display }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <a href="{% url 'law_enforcement:case_detail' case.report_id %}" 
+                                       class="btn btn-sm btn-outline-primary">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-folder-open fa-3x text-muted mb-3"></i>
+                    <p class="text-muted">No recent cases</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- My Active Cases & Notifications -->
+    <div class="col-md-4 mb-4">
+        <!-- My Active Cases -->
+        <div class="card shadow mb-3">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0"><i class="fas fa-briefcase"></i> My Active Cases</h5>
+            </div>
+            <div class="card-body">
+                {% if my_active_cases %}
+                <div class="list-group list-group-flush">
+                    {% for case in my_active_cases %}
+                    <a href="{% url 'law_enforcement:case_detail' case.report_id %}" 
+                       class="list-group-item list-group-item-action priority-{{ case.priority }}">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div class="flex-grow-1">
+                                <h6 class="mb-1">{{ case.victim_name }}</h6>
+                                <small class="text-muted">
+                                    #{{ case.report_id.hex|slice:":8" }} | {{ case.incident_city }}
+                                </small>
+                            </div>
+                            <span class="badge bg-{% if case.priority == 'critical' %}danger{% elif case.priority == 'high' %}warning{% else %}info{% endif %}">
+                                {{ case.get_priority_display }}
+                            </span>
+                        </div>
+                        <small class="text-muted">{{ case.days_since_incident }} days ago</small>
+                    </a>
+                    {% endfor %}
+                </div>
+                <a href="{% url 'law_enforcement:my_cases' %}" class="btn btn-info w-100 mt-3">
+                    View All My Cases
+                </a>
+                {% else %}
+                <p class="text-muted text-center">No active cases assigned</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Today's Activity -->
+        <div class="card shadow">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0"><i class="fas fa-calendar-day"></i> Today's Activity</h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span>New Cases</span>
+                        <span class="badge bg-primary">5</span>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span>Updated Cases</span>
+                        <span class="badge bg-info">12</span>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span>Evidence Added</span>
+                        <span class="badge bg-success">8</span>
+                    </div>
+                </div>
+                <div>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span>Resolved Today</span>
+                        <span class="badge bg-warning">3</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Performance Metrics -->
+<div class="row">
+    <div class="col-md-12">
+        <div class="card shadow">
+            <div class="card-header bg-warning text-white">
+                <h5 class="mb-0"><i class="fas fa-tachometer-alt"></i> Performance Overview</h5>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-md-3 mb-3">
+                        <div class="p-3 bg-light rounded">
+                            <h3 class="text-success mb-0">{{ resolved_cases }}</h3>
+                            <small class="text-muted">Cases Resolved</small>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="p-3 bg-light rounded">
+                            <h3 class="text-primary mb-0">92%</h3>
+                            <small class="text-muted">Success Rate</small>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="p-3 bg-light rounded">
+                            <h3 class="text-info mb-0">6.5</h3>
+                            <small class="text-muted">Avg Days to Resolve</small>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="p-3 bg-light rounded">
+                            <h3 class="text-warning mb-0">{{ total_cases }}</h3>
+                            <small class="text-muted">Total Handled</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

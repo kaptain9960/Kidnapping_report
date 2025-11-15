@@ -1,0 +1,139 @@
+{% extends 'base.html' %}
+
+{% block title %}Create Investigation - KCRS{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-10">
+        <!-- Breadcrumb -->
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'law_enforcement:dashboard' %}">LE Dashboard</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'law_enforcement:case_detail' case.report_id %}">Case #{{ case.report_id.hex|slice:":8" }}</a></li>
+                <li class="breadcrumb-item active">Create Investigation</li>
+            </ol>
+        </nav>
+
+        <!-- Case Summary -->
+        <div class="card shadow mb-4">
+            <div class="card-header bg-dark text-white">
+                <h5 class="mb-0"><i class="fas fa-info-circle"></i> Case Information</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <p><strong>Case ID:</strong> #{{ case.report_id.hex|slice:":8" }}</p>
+                        <p><strong>Victim:</strong> {{ case.victim_name }} ({{ case.victim_age }} yrs)</p>
+                        <p><strong>Location:</strong> {{ case.incident_city }}, {{ case.incident_state }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>Incident Date:</strong> {{ case.incident_date|date:"F d, Y" }}</p>
+                        <p><strong>Priority:</strong> 
+                            <span class="badge bg-{% if case.priority == 'critical' %}danger{% elif case.priority == 'high' %}warning{% else %}info{% endif %}">
+                                {{ case.get_priority_display }}
+                            </span>
+                        </p>
+                        <p><strong>Days Since Incident:</strong> <span class="badge bg-danger">{{ case.days_since_incident }} days</span></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Investigation Form -->
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="fas fa-search"></i> Start Investigation</h5>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle"></i> 
+                        <strong>Note:</strong> You will be automatically assigned as the lead investigator for this case.
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="{{ form.investigation_status.id_for_label }}" class="form-label">
+                            <i class="fas fa-flag"></i> Investigation Status *
+                        </label>
+                        {{ form.investigation_status }}
+                        {% if form.investigation_status.errors %}
+                        <div class="text-danger mt-2">{{ form.investigation_status.errors }}</div>
+                        {% endif %}
+                        <small class="form-text text-muted">Select the current status of the investigation</small>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="{{ form.team_members.id_for_label }}" class="form-label">
+                            <i class="fas fa-users"></i> Team Members
+                        </label>
+                        <div class="border rounded p-3 bg-light">
+                            {{ form.team_members }}
+                        </div>
+                        {% if form.team_members.errors %}
+                        <div class="text-danger mt-2">{{ form.team_members.errors }}</div>
+                        {% endif %}
+                        <small class="form-text text-muted">Select officers who will assist in this investigation</small>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="{{ form.findings.id_for_label }}" class="form-label">
+                            <i class="fas fa-clipboard-list"></i> Initial Findings
+                        </label>
+                        {{ form.findings }}
+                        {% if form.findings.errors %}
+                        <div class="text-danger mt-2">{{ form.findings.errors }}</div>
+                        {% endif %}
+                        <small class="form-text text-muted">Document any initial findings or observations</small>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="{{ form.actions_taken.id_for_label }}" class="form-label">
+                            <i class="fas fa-tasks"></i> Actions Taken
+                        </label>
+                        {{ form.actions_taken }}
+                        {% if form.actions_taken.errors %}
+                        <div class="text-danger mt-2">{{ form.actions_taken.errors }}</div>
+                        {% endif %}
+                        <small class="form-text text-muted">Describe actions already taken or planned</small>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="{{ form.leads.id_for_label }}" class="form-label">
+                            <i class="fas fa-lightbulb"></i> Leads & Information
+                        </label>
+                        {{ form.leads }}
+                        {% if form.leads.errors %}
+                        <div class="text-danger mt-2">{{ form.leads.errors }}</div>
+                        {% endif %}
+                        <small class="form-text text-muted">Document any leads, tips, or important information</small>
+                    </div>
+
+                    <div class="card bg-light mb-4">
+                        <div class="card-body">
+                            <h6><i class="fas fa-shield-alt"></i> Investigation Guidelines</h6>
+                            <ul class="mb-0">
+                                <li>Document all activities and findings thoroughly</li>
+                                <li>Update investigation status regularly</li>
+                                <li>Follow proper chain of custody for evidence</li>
+                                <li>Coordinate with team members effectively</li>
+                                <li>Maintain confidentiality of sensitive information</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="fas fa-check"></i> Start Investigation
+                        </button>
+                        <a href="{% url 'law_enforcement:case_detail' case.report_id %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-times"></i> Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
